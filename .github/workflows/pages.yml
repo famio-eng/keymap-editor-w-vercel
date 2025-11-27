@@ -26,10 +26,11 @@ jobs:
         run: |
           cd app
           CI=false npm run build
-          git add .
-          git commit -m "Add homepage for GitHub Pages"
-          git push
 
+      - name: Configure Git
+        run: |
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git config --global user.name "github-actions[bot]"
 
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v3
