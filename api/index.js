@@ -9,7 +9,7 @@ const keyboards = require('./routes/keyboards');
 
 const app = express();
 
-// 安全なCORS設定：APP_BASE_URLが未設定なら全許可
+// CORS設定
 let origin = '*';
 try {
   if (config.APP_BASE_URL) {
@@ -22,7 +22,11 @@ try {
 app.use(bodyParser.json());
 app.use(cors({ origin }));
 
-if (config.ENABLE_DEV_SERVER) {
+// Boolean変換
+const enableDevServer = config.ENABLE_DEV_SERVER === 'true';
+const enableGithub = config.ENABLE_GITHUB === 'true';
+
+if (enableDevServer) {
   applicationInit(app);
 }
 
@@ -30,7 +34,7 @@ app.use(morgan('dev'));
 app.get('/health', (req, res) => res.sendStatus(200));
 
 app.use(keyboards);
-if (config.ENABLE_GITHUB) {
+if (enableGithub) {
   app.use('/github', require('./routes/github'));
 }
 
