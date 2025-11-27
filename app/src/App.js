@@ -1,6 +1,7 @@
+
 import '@fortawesome/fontawesome-free/css/all.css'
 import keyBy from 'lodash/keyBy'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useEffect } from 'react' // ← useEffectを追加
 
 import * as config from './config'
 import './App.css';
@@ -22,6 +23,17 @@ function App() {
   const [keymap, setKeymap] = useState(null)
   const [editingKeymap, setEditingKeymap] = useState(null)
   const [saving, setSaving] = useState(false)
+
+  // ✅ GitHub認証後のトークン処理
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('token');
+    if (token) {
+      localStorage.setItem('authToken', token);
+      // URLをクリーンアップしてホームに戻す
+      window.history.replaceState({}, document.title, '/');
+    }
+  }, []);
 
   function handleCompile() {
     fetch(`${config.apiBaseUrl}/keymap`, {
