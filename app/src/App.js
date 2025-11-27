@@ -1,28 +1,28 @@
 
-import '@fortawesome/fontawesome-free/css/all.css'
-import keyBy from 'lodash/keyBy'
-import { useMemo, useState, useEffect } from 'react' // ← useEffectを追加
+import '@fortawesome/fontawesome-free/css/all.css';
+import keyBy from 'lodash/keyBy';
+import { useMemo, useState, useEffect } from 'react';
 
-import * as config from './config'
+import * as config from './config';
 import './App.css';
-import { DefinitionsContext } from './providers'
-import { loadKeycodes } from './keycodes'
-import { loadBehaviours } from './api'
+import { DefinitionsContext } from './providers';
+import { loadKeycodes } from './keycodes';
+import { loadBehaviours } from './api';
 import KeyboardPicker from './Pickers/KeyboardPicker';
 import Spinner from './Common/Spinner';
-import Keyboard from './Keyboard/Keyboard'
-import GitHubLink from './GitHubLink'
-import Loader from './Common/Loader'
-import github from './Pickers/Github/api'
+import Keyboard from './Keyboard/Keyboard';
+import GitHubLink from './GitHubLink';
+import Loader from './Common/Loader';
+import github from './Pickers/Github/api';
 
 function App() {
-  const [definitions, setDefinitions] = useState(null)
-  const [source, setSource] = useState(null)
-  const [sourceOther, setSourceOther] = useState(null)
-  const [layout, setLayout] = useState(null)
-  const [keymap, setKeymap] = useState(null)
-  const [editingKeymap, setEditingKeymap] = useState(null)
-  const [saving, setSaving] = useState(false)
+  const [definitions, setDefinitions] = useState(null);
+  const [source, setSource] = useState(null);
+  const [sourceOther, setSourceOther] = useState(null);
+  const [layout, setLayout] = useState(null);
+  const [keymap, setKeymap] = useState(null);
+  const [editingKeymap, setEditingKeymap] = useState(null);
+  const [saving, setSaving] = useState(false);
 
   // ✅ GitHub認証後のトークン処理
   useEffect(() => {
@@ -38,66 +38,46 @@ function App() {
   function handleCompile() {
     fetch(`${config.apiBaseUrl}/keymap`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(editingKeymap || keymap)
-    })
+    });
   }
 
   const handleCommitChanges = useMemo(() => function() {
-    const { repository, branch } = sourceOther.github
-
-    ;(async function () {
-      setSaving(true)
-      await github.commitChanges(repository, branch, layout, editingKeymap)
-      setSaving(false)
-
-      setKeymap(editingKeymap)
-      setEditingKeymap(null)
-    })()
-  }, [
-    layout,
-    editingKeymap,
-    sourceOther,
-    setSaving,
-    setKeymap,
-    setEditingKeymap
-  ])
+    const { repository, branch } = sourceOther.github;
+    (async function () {
+      setSaving(true);
+      await github.commitChanges(repository, branch, layout, editingKeymap);
+      setSaving(false);
+      setKeymap(editingKeymap);
+      setEditingKeymap(null);
+    })();
+  }, [layout, editingKeymap, sourceOther]);
 
   const handleKeyboardSelected = useMemo(() => function(event) {
-    const { source, layout, keymap, ...other } = event
-
-    setSource(source)
-    setSourceOther(other)
-    setLayout(layout)
-    setKeymap(keymap)
-    setEditingKeymap(null)
-  }, [
-    setSource,
-    setSourceOther,
-    setLayout,
-    setKeymap,
-    setEditingKeymap
-  ])
+    const { source, layout, keymap, ...other } = event;
+    setSource(source);
+    setSourceOther(other);
+    setLayout(layout);
+    setKeymap(keymap);
+    setEditingKeymap(null);
+  }, []);
 
   const initialize = useMemo(() => {
     return async function () {
       const [keycodes, behaviours] = await Promise.all([
         loadKeycodes(),
         loadBehaviours()
-      ])
-
-      keycodes.indexed = keyBy(keycodes, 'code')
-      behaviours.indexed = keyBy(behaviours, 'code')
-
-      setDefinitions({ keycodes, behaviours })
-    }
-  }, [setDefinitions])
+      ]);
+      keycodes.indexed = keyBy(keycodes, 'code');
+      behaviours.indexed = keyBy(behaviours, 'code');
+      setDefinitions({ keycodes, behaviours });
+    };
+  }, []);
 
   const handleUpdateKeymap = useMemo(() => function(keymap) {
-    setEditingKeymap(keymap)
-  }, [setEditingKeymap])
+    setEditingKeymap(keymap);
+  }, []);
 
   return (
     <>
