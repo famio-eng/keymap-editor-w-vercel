@@ -1,8 +1,18 @@
 {
   "version": 2,
   "builds": [
-    { "src": "api/index.js", "use": "@vercel/node" },
-    { "src": "app/package.json", "use": "@vercel/static-build" }
+    {
+      "src": "api/index.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "app/package.json",
+      "use": "@vercel/static-build",
+      "config": {
+        "buildCommand": "npm run build",
+        "outputDirectory": "app/build"
+      }
+    }
   ],
   "routes": [
     { "src": "/github/(.*)", "dest": "api/index.js" },
