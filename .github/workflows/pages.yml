@@ -26,6 +26,8 @@ jobs:
         run: |
           cd app
           CI=false npm run build
+        env:
+          REACT_APP_API_BASE_URL: ${{ secrets.REACT_APP_API_BASE_URL }}
 
       - name: Configure Git
         run: |
