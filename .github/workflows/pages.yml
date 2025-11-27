@@ -28,6 +28,7 @@ jobs:
           CI=false npm run build
         env:
           REACT_APP_API_BASE_URL: ${{ secrets.REACT_APP_API_BASE_URL }}
+          REACT_APP_ENABLE_GITHUB: true   # ← ここを追加
 
       - name: Configure Git
         run: |
