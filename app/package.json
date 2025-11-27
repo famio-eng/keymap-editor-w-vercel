@@ -1,4 +1,3 @@
-
 {
   "name": "app",
   "version": "0.1.0",
@@ -45,6 +44,6 @@
     ]
   },
   "devDependencies": {
-    "env-cmd": "^100"
+    "env-cmd": "^10.1.0"
   }
 }
