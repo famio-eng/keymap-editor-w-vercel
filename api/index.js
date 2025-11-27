@@ -9,31 +9,40 @@ const keyboards = require('./routes/keyboards');
 
 const app = express();
 
-// CORS設定
-let origin = '*';
-try {
-  if (config.APP_BASE_URL) {
-    origin = new URL(config.APP_BASE_URL).origin;
-  }
-} catch (err) {
-  console.warn('Invalid APP_BASE_URL, using wildcard CORS');
-}
+// CORS設定：GitHub PagesとVercelのオリジンを許可
+const allowedOrigins = [
+  'https://famio-eng.github.io', // GitHub PagesのURL
+  'https://keymap-editor-ashen.vercel.app' // VercelのURL
+];
 
 app.use(bodyParser.json());
-app.use(cors({ origin }));
+app.use(cors({
+  origin: function (origin, callback) {
+    // originが未設定（ローカルやヘルスチェック）または許可リストに含まれる場合のみ許可
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  }
+}));
 
 // Boolean変換
-const enableDevServer = config.ENABLE_DEV_SERVER === 'true';
-const enableGithub = config.ENABLE_GITHUB === 'true';
+const enableDevServer = String(config.ENABLE_DEV_SERVER).toLowerCase() === 'true';
+const enableGithub = String(config.ENABLE_GITHUB).toLowerCase() === 'true';
 
 if (enableDevServer) {
   applicationInit(app);
 }
 
 app.use(morgan('dev'));
-app.get('/health', (req, res) => res.sendStatus(200));
+
+// ヘルスチェック
+app.get('/health', (req, res) => res.send('OK'));
 
 app.use(keyboards);
+
+// GitHub連携はENABLE_GITHUBがtrueの場合のみ
 if (enableGithub) {
   app.use('/github', require('./routes/github'));
 }
