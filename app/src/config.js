@@ -6,7 +6,7 @@ function env(key) {
   return process.env[key] || process.env[`REACT_APP_${key}`]
 }
 
-export const apiBaseUrl = env('API_BASE_URL')
+export const apiBaseUrl = "https://keymap-editor-ashen.vercel.app";
 export const appBaseUrl = env('APP_BASE_URL')
 export const githubAppName = env('GITHUB_APP_NAME')
 export const enableGitHub = parseBoolean(env('ENABLE_GITHUB'))
